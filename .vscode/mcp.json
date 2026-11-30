@@ -1,8 +1,7 @@
 {
   "servers": {
-    "camunda docs": {
-      "type": "http",
-      "url": "https://camunda-docs.mcp.kapa.ai"
+    "atlassian": {
+      "url": "https://mcp.atlassian.com/v2/mcp"
     }
   }
 }

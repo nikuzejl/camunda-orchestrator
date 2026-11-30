@@ -31,7 +31,7 @@ public class FacadeService {
     public void init() {
         deploymentService.deploy("TestProcess1.bpmn", null);
         // Start a process instance with initial variables
-        messageService.publish("MSG-1", "", true, Map.of("var1", "value1"), null);
+        messageService.publish("MSG-1", null, Map.of("var1", "value1"), null);
 
         deploymentService.deploy("TestProcess2.bpmn", null);
         // Start a process instance with initial variables

@@ -8,8 +8,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
-import static io.camunda.demo.util.Constants.CORRELATION_KEY_VARIABLE;
-
 @Service
 public class MessageService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MessageService.class);
@@ -26,19 +24,24 @@ public class MessageService {
         this.bpmnModelService = bpmnModelService;
     }
 
-    public void publish(String name, String correlationKey, Boolean isProcessStartEvent, Map<String, Object> vars, String tenant) {
+    public void publish(String name, String correlationKey, Map<String, Object> vars, String tenant) {
         HashMap<String, Object> variables = vars != null ? new HashMap<>(vars) : new HashMap<>();
 
-        if (isProcessStartEvent){
-            variables.put(CORRELATION_KEY_VARIABLE, UUID.randomUUID().toString());
+        if (correlationKey == null || correlationKey.isBlank()) {
+            var cmd = camundaClient.newPublishMessageCommand()
+                    .messageName(name)
+                    .withoutCorrelationKey()
+                    .variables(variables);
+            if (tenant != null && !tenant.isBlank()) cmd.tenantId(tenant);
+            cmd.send().join();
+        } else {
+            var cmd = camundaClient.newPublishMessageCommand()
+                    .messageName(name)
+                    .correlationKey(correlationKey)
+                    .variables(variables);
+            if (tenant != null && !tenant.isBlank()) cmd.tenantId(tenant);
+            cmd.send().join();
         }
-        var cmd = camundaClient.newPublishMessageCommand()
-                .messageName(name)
-                .correlationKey(correlationKey)
-                .variables(variables);
-
-        if (tenant != null && !tenant.isBlank()) cmd.tenantId(tenant);
-        cmd.send().join();
     }
 
     public List<MessageSubscription> findActiveSubscriptions(String messageName) {
@@ -69,11 +72,7 @@ public class MessageService {
                 Long piKey = subscription.getProcessInstanceKey();
                 LOGGER.info("Matched message subscription in process instance {}", piKey);
 
-                camundaClient
-                        .newCorrelateMessageCommand()
-                        .messageName(messageName)
-                        .correlationKey(subscription.getCorrelationKey())
-                        .send();
+                correlateMessage(messageName, piKey, null);
             }
             else{
                 LOGGER.warn("Ignoring message {} wit details {} because it does not match any active instance keys", messageName, messageDetails);
@@ -81,12 +80,12 @@ public class MessageService {
         });
     }
 
-    public void correlateMessage(String name, String key, Map<String, Object> vars) {
-        camundaClient.newCorrelateMessageCommand()
+    public void correlateMessage(String name, long processInstanceKey, Map<String, Object> vars) {
+        var cmd = camundaClient.newCorrelateMessageCommand()
                 .messageName(name)
-                .correlationKey(key)
-                .variables(vars)
-                .send()
+                .correlationKey(Long.toString(processInstanceKey));
+        if (vars != null) cmd.variables(vars);
+        cmd.send()
                 .whenComplete((res, ex) -> {
                     if (ex == null) {
                         LOGGER.info("Successfully correlated message to instance {}", res.getProcessInstanceKey());

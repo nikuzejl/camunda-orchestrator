@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"camunda": {
+			"type": "http",
+			"url": "https://yul-1.api.camunda.io/f1a2ffe2-6d89-4b5b-a40f-1aa6112f7838/mcp/cluster",
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

@@ -4,6 +4,7 @@
     <bpmn:sequenceFlow id="Flow_0by1b00" sourceRef="StartEvent_1" targetRef="Gateway_1oc3nw0" />
     <bpmn:sequenceFlow id="Flow_0m7wubj" sourceRef="Activity_1hxpcxo" targetRef="Gateway_1na7f9x" />
     <bpmn:subProcess id="Activity_1dnl6bc" triggeredByEvent="true">
+      <bpmn:extensionElements />
       <bpmn:startEvent id="Event_0noiqqw" name="MSG-2" isInterrupting="false">
         <bpmn:outgoing>Flow_08jk0fl</bpmn:outgoing>
         <bpmn:messageEventDefinition id="MessageEventDefinition_1ebvzbq" messageRef="Message_16ra3fp" />
@@ -19,6 +20,11 @@
       </bpmn:task>
     </bpmn:subProcess>
     <bpmn:startEvent id="StartEvent_1" name="MSG-1">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:output source="=string(camunda.processInstance.key)" target="processInstanceKey" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
       <bpmn:outgoing>Flow_0by1b00</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_17nij8b" messageRef="Message_0uq15kl" />
     </bpmn:startEvent>
@@ -71,17 +77,17 @@
   <bpmn:message id="Message_0uq15kl" name="MSG-1" />
   <bpmn:message id="Message_16ra3fp" name="MSG-2">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=correlationKey" />
+      <zeebe:subscription correlationKey="=processInstanceKey" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmn:message id="Message_22r4o4j" name="MSG-3">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=correlationKey" />
+      <zeebe:subscription correlationKey="=processInstanceKey" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmn:message id="Message_2c8jgkf" name="MSG-4">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=correlationKey" />
+      <zeebe:subscription correlationKey="=camunda.processInstance.key" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">

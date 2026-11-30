@@ -9,10 +9,8 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static io.camunda.demo.util.Constants.CORRELATION_KEY_VARIABLE;
 import static io.camunda.demo.util.StringUtils.stripQuotes;
 
 @Service
@@ -26,7 +24,6 @@ public class ProcessInstanceService {
     public long start(String bpmnProcessId, String tenant, Map<String, Object> variables) {
         Map<String, Object> instanceVariables = new HashMap<>();
         if (variables != null) instanceVariables.putAll(variables);
-        instanceVariables.put(CORRELATION_KEY_VARIABLE, UUID.randomUUID().toString());
 
         var cmd = camundaClient
                 .newCreateInstanceCommand()

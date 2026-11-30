@@ -1,0 +1,14 @@
+camunda:
+  process-test:
+    runtime-mode: remote
+    data-deletion-mode: none
+    clock-reset-enabled: false
+  client:
+    mode: saas
+    auth:
+      client-id: ${CAMUNDA_CLIENT_ID}
+      client-secret: ${CAMUNDA_CLIENT_SECRET}
+    cloud:
+      cluster-id: ${CAMUNDA_CLUSTER_ID}
+      region: ${CAMUNDA_REGION}
+

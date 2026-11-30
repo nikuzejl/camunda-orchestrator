@@ -203,12 +203,12 @@
   </bpmn:process>
   <bpmn:message id="Message_1745pag" name="MSG-1">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=correlationKey" />
+      <zeebe:subscription correlationKey="=camunda.processInstance.key" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmn:message id="Message_24ka296" name="MSG-2">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=correlationKey" />
+      <zeebe:subscription correlationKey="=camunda.processInstance.key" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
